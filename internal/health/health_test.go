@@ -258,7 +258,7 @@ func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
 		},
 		{
 			name:       "zero closeTime falls back to default LedgerCloseTime (5s)",
-			liveUntil:  ptr(current + 10),
+			liveUntil:  ptr(current+10),
 			current:    current,
 			durability: health.DurabilityPersistent,
 			thresholds: global,
