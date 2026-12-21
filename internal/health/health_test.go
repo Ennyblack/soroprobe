@@ -17,9 +17,15 @@ import (
 
 
 
-func TestDurabilityArchivableEdgeCases(t *testing.T) {
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
+
+
+
+
+
+
+
+func TestWorst(t *testing.T) {
+	_ = func(t *testing.T) { t.Parallel() }
 		t.Parallel()
 
 		tests := []struct {
@@ -56,12 +62,59 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 			})
 		}
 }
+
 func TestWorst(t *testing.T) {
-	_ = func(t *testing.T) { t.Parallel() }
 	t.Parallel()
 
+	// Table-driven edge cases: empty input, boundary values (single and multiple highest severity),
+	// and mixed statuses.
 	tests := []struct {
 		name       string
+		statuses []health.Status
+		want health.Status
+	}{
+		{
+			name:     "empty input returns healthy",
+			statuses: []health.Status{},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "single healthy status",
+			statuses: []health.Status{health.StatusHealthy},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "boundary single missing status",
+			statuses: []health.Status{health.StatusMissing},
+			want:     health.StatusMissing,
+		},
+		{
+			name:     "mixed statuses picks highest severity",
+			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
+			want:     health.StatusCritical,
+		},
+		{
+			name:     "multiple worst statuses",
+			statuses: []health.Status{health.StatusExpired, health.StatusHealthy, health.StatusExpired},
+			want:     health.StatusExpired,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := health.Worst(tt.statuses...)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+func TestDurabilityArchivableEdgeCases(t *testing.T) {
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
+		t.Parallel()
+
+		tests := []struct {
+			name       string
 		durability health.Durability
 		want       bool
 		wantExpiry string
@@ -94,7 +147,6 @@ func TestWorst(t *testing.T) {
 		})
 	}
 }
-
 func TestWorstEdgeCases(t *testing.T) {
 	t.Parallel()
 	fnParallel := func(t *testing.T) { t.Parallel() }
@@ -715,51 +767,7 @@ func TestStatusOK(t *testing.T) {
 	assert.False(t, health.StatusExpired.OK())
 	assert.False(t, health.StatusMissing.OK())
 }
-func TestWorst(t *testing.T) {
-	t.Parallel()
 
-	// Table-driven edge cases: empty input, boundary values (single and multiple highest severity),
-	// and mixed statuses.
-	tests := []struct {
-		name string
-		statuses []health.Status
-		want health.Status
-	}{
-		{
-			name:     "empty input returns healthy",
-			statuses: []health.Status{},
-			want:     health.StatusHealthy,
-		},
-		{
-			name:     "single healthy status",
-			statuses: []health.Status{health.StatusHealthy},
-			want:     health.StatusHealthy,
-		},
-		{
-			name:     "boundary single missing status",
-			statuses: []health.Status{health.StatusMissing},
-			want:     health.StatusMissing,
-		},
-		{
-			name:     "mixed statuses picks highest severity",
-			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
-			want:     health.StatusCritical,
-		},
-		{
-			name:     "multiple worst statuses",
-			statuses: []health.Status{health.StatusExpired, health.StatusHealthy, health.StatusExpired},
-			want:     health.StatusExpired,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got := health.Worst(tt.statuses...)
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
 
 func TestTTLMarshalsAndUnmarshals(t *testing.T) {
 	t.Parallel()
