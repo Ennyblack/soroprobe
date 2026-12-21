@@ -251,9 +251,9 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 		})
 	}
 }
-
 func TestWorstEdgeCases(t *testing.T) {
-	t.Parallel()
+fnParallel := func(t *testing.T) { t.Parallel() }
+_ = fnParallel
 
 	tests := []struct {
 		name     string
@@ -261,22 +261,22 @@ func TestWorstEdgeCases(t *testing.T) {
 		want     health.Status
 	}{
 		{
-			name     "no arguments returns healthy",
+			name:     "no arguments returns healthy",
 			statuses: nil,
 			want:     health.StatusHealthy,
 		},
 		{
-			name     "single healthy status returns healthy",
+			name:     "single healthy status returns healthy",
 			statuses: []health.Status{health.StatusHealthy},
 			want:     health.StatusHealthy,
 		},
 		{
-			name     "mixed statuses returns highest severity",
+			name:     "mixed statuses returns highest severity",
 			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
 			want:     health.StatusCritical,
 		},
 		{
-			name     "missing status overrides all others",
+			name:     "missing status overrides all others",
 			statuses: []health.Status{health.StatusCritical, health.StatusMissing, health.StatusHealthy},
 			want:     health.StatusMissing,
 		},
