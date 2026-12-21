@@ -95,6 +95,61 @@ func TestWorstEdgeCases(t *testing.T) {
 }
 func ptr(n uint32) *uint32 { return &n }
 
+func TestEvaluateEdgeCasesAdditionalTable(t *testing.T) {
+	// Additional edge cases for Evaluate (Issue #351)
+	t.Parallel()
+	thresholds := health.Thresholds{Warn: 500, Critical: 50}
+	const current = 1000
+
+	tests := []struct {
+		name       string
+		liveUntil  *uint32
+		current    uint32
+		durability health.Durability
+		wantStatus health.Status
+		wantRem    int64
+		wantPres   bool
+	}{
+		{
+			name:       "empty or nil liveUntil for Evaluate",
+			liveUntil:  nil,
+			current:    current,
+			durability: health.DurabilityPersistent,
+			wantStatus: health.StatusUnknown,
+			wantRem:    0,
+			wantPres:   true,
+		},
+		{
+			name:       "boundary liveUntil matching current ledger",
+			liveUntil:  ptr(current),
+			current:    current,
+			durability: health.DurabilityPersistent,
+			wantStatus: health.StatusCritical,
+			wantRem:    0,
+			wantPres:   true,
+		},
+		{
+			name:       "invalid/past liveUntil ledger",
+			liveUntil:  ptr(current - 10),
+			current:    current,
+			durability: health.DurabilityPersistent,
+			wantStatus: health.StatusExpired,
+			wantRem:    -10,
+			wantPres:   true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := health.Evaluate(tt.liveUntil, tt.current, tt.durability, thresholds)
+			assert.Equal(t, tt.wantStatus, got.Status)
+			assert.Equal(t, tt.wantRem, got.LedgersRemaining)
+			assert.Equal(t, tt.wantPres, got.Present)
+		})
+	}
+}
+
 func TestEvaluateThresholds(t *testing.T) {
 	t.Parallel()
 	fnParallel := func(t *testing.T) { t.Parallel() }
