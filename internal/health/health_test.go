@@ -15,6 +15,8 @@ import (
 
 
 func TestDurabilityArchivableEdgeCases(t *testing.T) {
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 	t.Parallel()
 	fnParallel := func(t *testing.T) { t.Parallel() }
 	_ = fnParallel
@@ -55,6 +57,8 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 }
 func TestWorstEdgeCases(t *testing.T) {
 	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 
 	tests := []struct {
 		name     string
@@ -95,6 +99,8 @@ func ptr(n uint32) *uint32 { return &n }
 
 func TestEvaluateThresholds(t *testing.T) {
 	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 
 	// Deliberately small thresholds keep the boundary arithmetic readable.
 	thresholds := health.Thresholds{Warn: 1000, Critical: 100}
@@ -133,6 +139,8 @@ func TestEvaluateThresholds(t *testing.T) {
 
 func TestEvaluateEdgeCasesTable(t *testing.T) {
 	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 
 	thresholds := health.Thresholds{Warn: 1000, Critical: 100}
 	const current = 5000
@@ -202,6 +210,8 @@ func TestEvaluateEdgeCasesTable(t *testing.T) {
 
 func TestEvaluateConvertsLedgersToTime(t *testing.T) {
 	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 
 	// One day is 17,280 ledgers at the five second target close time.
 	got := health.Evaluate(ptr(1_017_280), 1_000_000, health.DurabilityPersistent, health.DefaultThresholds)
@@ -211,6 +221,8 @@ func TestEvaluateConvertsLedgersToTime(t *testing.T) {
 
 func TestEvaluateUsesMeasuredCloseTime(t *testing.T) {
 	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
 
 	got := health.EvaluateWithCloseTime(ptr(1_000_010), 1_000_000, health.DurabilityPersistent, health.DefaultThresholds, 4*time.Second)
 	assert.Equal(t, 40*time.Second, got.EstimatedTimeLeft)
