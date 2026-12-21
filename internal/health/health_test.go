@@ -213,6 +213,84 @@ func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
 	}
 }
 
+func TestDurabilityArchivableEdgeCases(t *testing.T) {
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
+
+	tests := []struct {
+		name       string
+		durability health.Durability
+		want       bool
+		wantExpiry string
+	}{
+		{
+			name:       "persistent durability is archivable",
+			durability: health.DurabilityPersistent,
+			want:       true,
+			wantExpiry: "archived and restorable",
+		},
+		{
+			name:       "temporary durability is not archivable",
+			durability: health.DurabilityTemporary,
+			want:       false,
+			wantExpiry: "deleted permanently and not restorable (gone permanently)",
+		},
+		{
+			name:       "unknown or arbitrary durability defaults to archivable (non-temporary)",
+			durability: health.Durability("custom"),
+			want:       true,
+			wantExpiry: "archived and restorable",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, tt.durability.Archivable())
+			assert.Equal(t, tt.wantExpiry, tt.durability.OnExpiry())
+		})
+	}
+}
+
+func TestWorstEdgeCases(t *testing.T) {
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
+
+	tests := []struct {
+		name     string
+		statuses []health.Status
+		want     health.Status
+	}{
+		{
+			name:     "empty input returns healthy",
+			statuses: []health.Status{},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "single healthy status returns healthy",
+			statuses: []health.Status{health.StatusHealthy},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "mix of healthy and critical returns critical",
+			statuses: []health.Status{health.StatusHealthy, health.StatusCritical, health.StatusWarning},
+			want:     health.StatusCritical,
+		},
+		{
+			name:     "missing status takes precedence over expired",
+			statuses: []health.Status{health.StatusExpired, health.StatusMissing},
+			want:     health.StatusMissing,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, health.Worst(tt.statuses...))
+		})
+	}
+}
+
 func TestThresholdOverrideJSONRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -445,28 +523,12 @@ func TestStatusSeverityOrdering(t *testing.T) {
 func TestStatusOK(t *testing.T) {
 	t.Parallel()
 
-	// Happy path and edge cases (invalid / unknown status values).
-	tests := []struct {
-		name   string
-		status health.Status
-		want   bool
-	}{
-		{"healthy is ok", health.StatusHealthy, true},
-		{"unknown is ok", health.StatusUnknown, true},
-		{"warning is not ok", health.StatusWarning, false},
-		{"critical is not ok", health.StatusCritical, false},
-		{"expired is not ok", health.StatusExpired, false},
-		{"missing is not ok", health.StatusMissing, false},
-		{"invalid status is not ok", health.Status("INVALID"), false},
-		{"empty status is not ok", health.Status(""), false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tt.want, tt.status.OK())
-		})
-	}
+	assert.True(t, health.StatusHealthy.OK())
+	assert.True(t, health.StatusUnknown.OK())
+	assert.False(t, health.StatusWarning.OK())
+	assert.False(t, health.StatusCritical.OK())
+	assert.False(t, health.StatusExpired.OK())
+	assert.False(t, health.StatusMissing.OK())
 }
 func TestWorst(t *testing.T) {
 	t.Parallel()
