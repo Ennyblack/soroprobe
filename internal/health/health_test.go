@@ -31,9 +31,6 @@ import (
 
 func TestWorstEdgeCases(t *testing.T) {
 		t.Parallel()
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
-
 		tests := []struct {
 			name       string
 		statuses []health.Status
