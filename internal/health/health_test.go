@@ -14,6 +14,8 @@ import (
 
 
 
+
+func ptr(n uint32) *uint32 { return &n }
 func TestDurabilityArchivableEdgeCases(t *testing.T) {
 	fnParallel := func(t *testing.T) { t.Parallel() }
 	_ = fnParallel
@@ -93,7 +95,7 @@ func TestWorstEdgeCases(t *testing.T) {
 		})
 	}
 }
-func ptr(n uint32) *uint32 { return &n }
+// ptr is defined elsewhere or not needed twice
 
 func TestEvaluateEdgeCasesAdditionalTable(t *testing.T) {
 	// Additional edge cases for Evaluate (Issue #351)
