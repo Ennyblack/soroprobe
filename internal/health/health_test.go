@@ -253,8 +253,7 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 }
 
 func TestWorstEdgeCases(t *testing.T) {
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
+	t.Parallel()
 
 	tests := []struct {
 		name     string
@@ -262,23 +261,23 @@ func TestWorstEdgeCases(t *testing.T) {
 		want     health.Status
 	}{
 		{
-			name:     "empty input returns healthy",
-			statuses: []health.Status{},
+			name     "no arguments returns healthy",
+			statuses: nil,
 			want:     health.StatusHealthy,
 		},
 		{
-			name:     "single healthy status returns healthy",
+			name     "single healthy status returns healthy",
 			statuses: []health.Status{health.StatusHealthy},
 			want:     health.StatusHealthy,
 		},
 		{
-			name:     "mix of healthy and critical returns critical",
-			statuses: []health.Status{health.StatusHealthy, health.StatusCritical, health.StatusWarning},
+			name     "mixed statuses returns highest severity",
+			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
 			want:     health.StatusCritical,
 		},
 		{
-			name:     "missing status takes precedence over expired",
-			statuses: []health.Status{health.StatusExpired, health.StatusMissing},
+			name     "missing status overrides all others",
+			statuses: []health.Status{health.StatusCritical, health.StatusMissing, health.StatusHealthy},
 			want:     health.StatusMissing,
 		},
 	}
@@ -286,7 +285,8 @@ func TestWorstEdgeCases(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, health.Worst(tt.statuses...))
+			got := health.Worst(tt.statuses...)
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
