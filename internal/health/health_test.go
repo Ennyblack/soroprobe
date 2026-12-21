@@ -103,7 +103,7 @@ func TestEvaluateEdgeCasesTable(t *testing.T) {
 			current:    current,
 			durability: health.DurabilityPersistent,
 			closeTime:  0,
-			wantStatus: health.StatusHealthy,
+			wantStatus: health.StatusCritical,
 			wantRem:    10,
 			wantPres:   true,
 		},
