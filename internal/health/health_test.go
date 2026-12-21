@@ -13,6 +13,46 @@ import (
 
 
 
+
+func TestDurabilityArchivableEdgeCases(t *testing.T) {
+	t.Parallel()
+	fnParallel := func(t *testing.T) { t.Parallel() }
+	_ = fnParallel
+
+	tests := []struct {
+		name       string
+		durability health.Durability
+		want       bool
+		wantExpiry string
+	}{
+		{
+			name:       "persistent durability is archivable",
+			durability: health.DurabilityPersistent,
+			want:       true,
+			wantExpiry: "archived and restorable",
+		},
+		{
+			name:       "temporary durability is not archivable",
+			durability: health.DurabilityTemporary,
+			want:       false,
+			wantExpiry: "deleted permanently and not restorable (gone permanently)",
+		},
+		{
+			name:       "unknown or arbitrary durability defaults to archivable (non-temporary)",
+			durability: health.Durability("custom"),
+			want:       true,
+			wantExpiry: "archived and restorable",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, tt.durability.Archivable())
+			assert.Equal(t, tt.wantExpiry, tt.durability.OnExpiry())
+		})
+	}
+}
 func TestWorstEdgeCases(t *testing.T) {
 	t.Parallel()
 
@@ -254,45 +294,6 @@ func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
 	}
 }
 
-func TestDurabilityArchivableEdgeCases(t *testing.T) {
-	t.Parallel()
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
-
-	tests := []struct {
-		name       string
-		durability health.Durability
-		want       bool
-		wantExpiry string
-	}{
-		{
-			name:       "persistent durability is archivable",
-			durability: health.DurabilityPersistent,
-			want:       true,
-			wantExpiry: "archived and restorable",
-		},
-		{
-			name:       "temporary durability is not archivable",
-			durability: health.DurabilityTemporary,
-			want:       false,
-			wantExpiry: "deleted permanently and not restorable (gone permanently)",
-		},
-		{
-			name:       "unknown or arbitrary durability defaults to archivable (non-temporary)",
-			durability: health.Durability("custom"),
-			want:       true,
-			wantExpiry: "archived and restorable",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tt.want, tt.durability.Archivable())
-			assert.Equal(t, tt.wantExpiry, tt.durability.OnExpiry())
-		})
-	}
-}
 
 func TestThresholdOverrideJSONRoundTrip(t *testing.T) {
 	t.Parallel()
