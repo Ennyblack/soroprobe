@@ -18,8 +18,6 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 	fnParallel := func(t *testing.T) { t.Parallel() }
 	_ = fnParallel
 	t.Parallel()
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
 
 	tests := []struct {
 		name       string
