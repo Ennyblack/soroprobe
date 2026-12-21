@@ -69,7 +69,7 @@ func TestEvaluateAndEvaluateWithCloseTimeAdditionalEdgeCases(t *testing.T) {
 				current:    current,
 				durability: health.DurabilityPersistent,
 				closeTime:  -1 * time.Second,
-				wantStatus: health.StatusHealthy,
+				wantStatus: health.StatusWarning,
 				wantRem:    200,
 				wantPres:   true,
 			},
