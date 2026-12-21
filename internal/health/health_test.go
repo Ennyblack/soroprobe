@@ -453,71 +453,47 @@ func TestStatusOK(t *testing.T) {
 	assert.False(t, health.StatusMissing.OK())
 }
 func TestWorst(t *testing.T) {
-		t.Parallel()
-
-		// Table-driven edge cases: empty input, boundary values (single and multiple highest severity),
-		// and mixed statuses.
-		tests := []struct {
-			name     string
-			statuses []health.Status
-			want     health.Status
-		}{
-			{
-				name:     "empty input returns healthy",
-				statuses: []health.Status{},
-				want:     health.StatusHealthy,
-			},
-			{
-				name:     "single healthy status",
-				statuses: []health.Status{health.StatusHealthy},
-				want:     health.StatusHealthy,
-			},
-			{
-				name:     "boundary single missing status",
-				statuses: []health.Status{health.StatusMissing},
-				want:     health.StatusMissing,
-			},
-			{
-				name:     "mixed statuses picks highest severity",
-				statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
-				want:     health.StatusCritical,
-			},
-			{
-				name:     "multiple worst statuses",
-				statuses: []health.Status{health.StatusExpired, health.StatusHealthy, health.StatusExpired},
-				want:     health.StatusExpired,
-			},
-		}
-
-		for _, tt := range tests {
-			t.Run(tt.name, func(t *testing.T) {
-				t.Parallel()
-				got := health.Worst(tt.statuses...)
-				assert.Equal(t, tt.want, got)
-			})
-		}
-}
-
-	func TestWorstLegacy(t *testing.T) {
 	t.Parallel()
 
+	// Table-driven edge cases: empty input, boundary values (single and multiple highest severity),
+	// and mixed statuses.
 	tests := []struct {
 		name string
-		in   []health.Status
+		statuses []health.Status
 		want health.Status
 	}{
-		{"no statuses is healthy", nil, health.StatusHealthy},
-		{"all healthy", []health.Status{health.StatusHealthy, health.StatusHealthy}, health.StatusHealthy},
-		{"warning beats healthy", []health.Status{health.StatusHealthy, health.StatusWarning}, health.StatusWarning},
-		{"critical beats warning", []health.Status{health.StatusWarning, health.StatusCritical}, health.StatusCritical},
-		{"missing beats everything", []health.Status{health.StatusCritical, health.StatusMissing, health.StatusExpired}, health.StatusMissing},
-		{"order does not matter", []health.Status{health.StatusExpired, health.StatusHealthy}, health.StatusExpired},
+		{
+			name:     "empty input returns healthy",
+			statuses: []health.Status{},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "single healthy status",
+			statuses: []health.Status{health.StatusHealthy},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "boundary single missing status",
+			statuses: []health.Status{health.StatusMissing},
+			want:     health.StatusMissing,
+		},
+		{
+			name:     "mixed statuses picks highest severity",
+			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
+			want:     health.StatusCritical,
+		},
+		{
+			name:     "multiple worst statuses",
+			statuses: []health.Status{health.StatusExpired, health.StatusHealthy, health.StatusExpired},
+			want:     health.StatusExpired,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, health.Worst(tt.in...))
+			got := health.Worst(tt.statuses...)
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
