@@ -29,6 +29,8 @@ import (
 
 
 
+
+func ptr(n uint32) *uint32 { return &n }
 func TestWorstEdgeCases(t *testing.T) {
 		t.Parallel()
 		tests := []struct {
@@ -106,8 +108,6 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 		})
 	}
 }
-
-// ptr is defined elsewhere or not needed twice
 
 func TestEvaluateEdgeCasesAdditionalTable(t *testing.T) {
 	// Additional edge cases for Evaluate (Issue #351)
@@ -235,7 +235,6 @@ func TestEvaluateAndEvaluateWithCloseTimeAdditionalEdgeCases(t *testing.T) {
 		})
 	}
 }
-// ptr is defined elsewhere or not needed twice
 func TestWorst(t *testing.T) {
 	t.Parallel()
 
@@ -291,9 +290,7 @@ func TestWorst(t *testing.T) {
 }
 
 
-// ptr is defined elsewhere or not needed twice
 
-func ptr(n uint32) *uint32 { return &n }
 
 func TestEvaluateThresholds(t *testing.T) {
 	t.Parallel()
