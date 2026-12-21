@@ -12,9 +12,9 @@ import (
 )
 
 
+
 func TestWorstEdgeCases(t *testing.T) {
-fnParallel := func(t *testing.T) { t.Parallel() }
-_ = fnParallel
+	t.Parallel()
 
 	tests := []struct {
 		name     string
