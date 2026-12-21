@@ -452,9 +452,8 @@ func TestStatusOK(t *testing.T) {
 	assert.False(t, health.StatusExpired.OK())
 	assert.False(t, health.StatusMissing.OK())
 }
-
 func TestWorst(t *testing.T) {
-	t.Parallel()
+		t.Parallel()
 
 		// Table-driven edge cases: empty input, boundary values (single and multiple highest severity),
 		// and mixed statuses.
@@ -497,7 +496,7 @@ func TestWorst(t *testing.T) {
 				assert.Equal(t, tt.want, got)
 			})
 		}
-	}
+}
 
 	func TestWorstLegacy(t *testing.T) {
 	t.Parallel()
