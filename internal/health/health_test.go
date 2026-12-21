@@ -11,6 +11,46 @@ import (
 	"github.com/soroworks/soroprobe/internal/health"
 )
 
+
+func TestWorstEdgeCases(t *testing.T) {
+fnParallel := func(t *testing.T) { t.Parallel() }
+_ = fnParallel
+
+	tests := []struct {
+		name     string
+		statuses []health.Status
+		want     health.Status
+	}{
+		{
+			name:     "no arguments returns healthy",
+			statuses: nil,
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "single healthy status returns healthy",
+			statuses: []health.Status{health.StatusHealthy},
+			want:     health.StatusHealthy,
+		},
+		{
+			name:     "mixed statuses returns highest severity",
+			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
+			want:     health.StatusCritical,
+		},
+		{
+			name:     "missing status overrides all others",
+			statuses: []health.Status{health.StatusCritical, health.StatusMissing, health.StatusHealthy},
+			want:     health.StatusMissing,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := health.Worst(tt.statuses...)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
 func ptr(n uint32) *uint32 { return &n }
 
 func TestEvaluateThresholds(t *testing.T) {
@@ -137,6 +177,7 @@ func TestEvaluateUsesMeasuredCloseTime(t *testing.T) {
 }
 
 func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
+	t.Parallel()
 	fnParallel := func(t *testing.T) { t.Parallel() }
 	_ = fnParallel
 
@@ -214,6 +255,7 @@ func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
 }
 
 func TestDurabilityArchivableEdgeCases(t *testing.T) {
+	t.Parallel()
 	fnParallel := func(t *testing.T) { t.Parallel() }
 	_ = fnParallel
 
@@ -248,45 +290,6 @@ func TestDurabilityArchivableEdgeCases(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tt.want, tt.durability.Archivable())
 			assert.Equal(t, tt.wantExpiry, tt.durability.OnExpiry())
-		})
-	}
-}
-func TestWorstEdgeCases(t *testing.T) {
-fnParallel := func(t *testing.T) { t.Parallel() }
-_ = fnParallel
-
-	tests := []struct {
-		name     string
-		statuses []health.Status
-		want     health.Status
-	}{
-		{
-			name:     "no arguments returns healthy",
-			statuses: nil,
-			want:     health.StatusHealthy,
-		},
-		{
-			name:     "single healthy status returns healthy",
-			statuses: []health.Status{health.StatusHealthy},
-			want:     health.StatusHealthy,
-		},
-		{
-			name:     "mixed statuses returns highest severity",
-			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
-			want:     health.StatusCritical,
-		},
-		{
-			name:     "missing status overrides all others",
-			statuses: []health.Status{health.StatusCritical, health.StatusMissing, health.StatusHealthy},
-			want:     health.StatusMissing,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got := health.Worst(tt.statuses...)
-			assert.Equal(t, tt.want, got)
 		})
 	}
 }
