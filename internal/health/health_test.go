@@ -30,6 +30,7 @@ import (
 
 
 
+
 func ptr(n uint32) *uint32 { return &n }
 func TestWorstEdgeCases(t *testing.T) {
 		t.Parallel()
@@ -70,8 +71,6 @@ func TestWorstEdgeCases(t *testing.T) {
 }
 
 func TestDurabilityArchivableEdgeCases(t *testing.T) {
-	fnParallel := func(t *testing.T) { t.Parallel() }
-	_ = fnParallel
 		t.Parallel()
 
 		tests := []struct {
