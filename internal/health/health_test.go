@@ -11,27 +11,6 @@ import (
 	"github.com/soroworks/soroprobe/internal/health"
 )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 func TestEvaluateEdgeCasesAdditionalTable(t *testing.T) {
 	// Additional edge cases for Evaluate (Issue #351)
 	t.Parallel()
@@ -160,48 +139,48 @@ func TestEvaluateAndEvaluateWithCloseTimeAdditionalEdgeCases(t *testing.T) {
 }
 func ptr(n uint32) *uint32 { return &n }
 func TestWorstEdgeCases(t *testing.T) {
-		t.Parallel()
-		tests := []struct {
-			name       string
+	t.Parallel()
+	tests := []struct {
+		name     string
 		statuses []health.Status
 		want     health.Status
-		}{
-			{
+	}{
+		{
 			name:     "no arguments returns healthy",
 			statuses: nil,
 			want:     health.StatusHealthy,
-			},
-			{
+		},
+		{
 			name:     "single healthy status returns healthy",
 			statuses: []health.Status{health.StatusHealthy},
 			want:     health.StatusHealthy,
-			},
-			{
+		},
+		{
 			name:     "mixed statuses returns highest severity",
 			statuses: []health.Status{health.StatusHealthy, health.StatusWarning, health.StatusCritical},
 			want:     health.StatusCritical,
-			},
+		},
 		{
 			name:     "missing status overrides all others",
 			statuses: []health.Status{health.StatusCritical, health.StatusMissing, health.StatusHealthy},
 			want:     health.StatusMissing,
 		},
-		}
+	}
 
-		for _, tt := range tests {
-			t.Run(tt.name, func(t *testing.T) {
-				t.Parallel()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			got := health.Worst(tt.statuses...)
 			assert.Equal(t, tt.want, got)
-			})
-		}
+		})
+	}
 }
 
 func TestDurabilityArchivableEdgeCases(t *testing.T) {
-		t.Parallel()
+	t.Parallel()
 
-		tests := []struct {
-			name       string
+	tests := []struct {
+		name       string
 		durability health.Durability
 		want       bool
 		wantExpiry string
@@ -365,9 +344,9 @@ func TestWorst(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name       string
+		name     string
 		statuses []health.Status
-		want health.Status
+		want     health.Status
 	}{
 		{
 			name:     "empty input returns healthy",
@@ -414,9 +393,6 @@ func TestWorst(t *testing.T) {
 		})
 	}
 }
-
-
-
 
 func TestEvaluateThresholds(t *testing.T) {
 	t.Parallel()
@@ -626,7 +602,6 @@ func TestEvaluateWithCloseTimeEdgeCases(t *testing.T) {
 		})
 	}
 }
-
 
 func TestThresholdOverrideJSONRoundTrip(t *testing.T) {
 	t.Parallel()
@@ -867,7 +842,6 @@ func TestStatusOK(t *testing.T) {
 	assert.False(t, health.StatusExpired.OK())
 	assert.False(t, health.StatusMissing.OK())
 }
-
 
 func TestTTLMarshalsAndUnmarshals(t *testing.T) {
 	t.Parallel()
